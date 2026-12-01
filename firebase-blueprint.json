@@ -1,0 +1,99 @@
+{
+  "entities": {
+    "RoutePoint": {
+      "title": "RoutePoint",
+      "description": "A latitude/longitude coordinate sample along a tracked trip.",
+      "type": "object",
+      "properties": {
+        "lat": {
+          "type": "number",
+          "description": "Latitude in degrees"
+        },
+        "lng": {
+          "type": "number",
+          "description": "Longitude in degrees"
+        }
+      },
+      "required": ["lat", "lng"]
+    },
+    "Trip": {
+      "title": "Trip",
+      "description": "A walking or vehicle mileage tracking session recorded by a user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching request.auth.uid"
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["WALK", "VEHICLE"],
+          "description": "Transport mode for the mileage trip"
+        },
+        "distanceMeters": {
+          "type": "number",
+          "description": "Total recorded distance in meters"
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "description": "Elapsed active duration in seconds"
+        },
+        "avgSpeedMps": {
+          "type": "number",
+          "description": "Average speed in meters per second"
+        },
+        "startTimeMillis": {
+          "type": "integer",
+          "description": "Client UTC epoch milliseconds when the trip started"
+        },
+        "endTimeMillis": {
+          "type": "integer",
+          "description": "Client UTC epoch milliseconds when the trip ended"
+        },
+        "manualEntry": {
+          "type": "boolean",
+          "description": "Whether the trip was entered manually instead of live GPS"
+        },
+        "routePoints": {
+          "type": "array",
+          "description": "Downsampled GPS polyline coordinates (max 200 points)"
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional short trip note"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": [
+        "userId",
+        "mode",
+        "distanceMeters",
+        "durationSeconds",
+        "avgSpeedMps",
+        "startTimeMillis",
+        "endTimeMillis",
+        "manualEntry",
+        "routePoints",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/trips/{tripId}": {
+      "schema": {
+        "$ref": "#/entities/Trip"
+      },
+      "description": "User-owned walking and vehicle mileage trips."
+    }
+  }
+}

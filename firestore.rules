@@ -1,0 +1,99 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTrip(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.mode in ['WALK', 'VEHICLE'] &&
+             data.distanceMeters is number &&
+             data.distanceMeters >= 0 &&
+             data.distanceMeters <= 50000000 &&
+             data.durationSeconds is int &&
+             data.durationSeconds >= 0 &&
+             data.durationSeconds <= 8640000 &&
+             data.avgSpeedMps is number &&
+             data.avgSpeedMps >= 0 &&
+             data.avgSpeedMps <= 200 &&
+             data.startTimeMillis is int &&
+             data.startTimeMillis > 0 &&
+             data.endTimeMillis is int &&
+             data.endTimeMillis >= data.startTimeMillis &&
+             data.manualEntry is bool &&
+             data.routePoints is list &&
+             data.routePoints.size() <= 200 &&
+             (data.routePoints.size() == 0 || (
+               data.routePoints[0] is map &&
+               data.routePoints[0].lat is number &&
+               data.routePoints[0].lat >= -90 &&
+               data.routePoints[0].lat <= 90 &&
+               data.routePoints[0].lng is number &&
+               data.routePoints[0].lng >= -180 &&
+               data.routePoints[0].lng <= 180
+             )) &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 200));
+    }
+
+    match /users/{userId}/trips/{tripId} {
+      allow get: if isOwner(userId) && isValidId(tripId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(tripId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'mode', 'distanceMeters', 'durationSeconds',
+                         'avgSpeedMps', 'startTimeMillis', 'endTimeMillis',
+                         'manualEntry', 'routePoints', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'mode', 'distanceMeters', 'durationSeconds',
+                         'avgSpeedMps', 'startTimeMillis', 'endTimeMillis',
+                         'manualEntry', 'routePoints', 'note', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidTrip(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(tripId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidTrip(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['note', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(tripId);
+    }
+  }
+}

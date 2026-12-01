@@ -1,0 +1,39 @@
+<resources>
+    <string name="app_name">Mileage Tracker</string>
+    <string name="app_title_prefix">Mileage</string>
+    <string name="app_title_accent">Tracker</string>
+    <string name="app_subtitle">Walk &amp; Vehicle Distance Tracker</string>
+
+    <string name="walk_title">Walk</string>
+    <string name="walk_subtitle">Track how much you walk</string>
+    <string name="walk_helper_idle">Tap to start walking tracking</string>
+    <string name="walk_helper_active">Tracking walk live via GPS</string>
+
+    <string name="vehicle_title">Vehicle</string>
+    <string name="vehicle_subtitle">Track your vehicle distance</string>
+    <string name="vehicle_helper_idle">Tap to start vehicle tracking</string>
+    <string name="vehicle_helper_active">Tracking drive live via GPS</string>
+
+    <string name="action_start">Start</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_resume">Resume</string>
+    <string name="action_save">Save Trip</string>
+    <string name="action_discard">Discard</string>
+    <string name="action_log_manual">Log Manual Trip</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_history">History</string>
+    <string name="nav_map">Map</string>
+    <string name="nav_about">About</string>
+
+    <string name="cd_app_icon">Mileage Tracker emblem</string>
+    <string name="cd_settings">Open settings</string>
+    <string name="cd_walk_illustration">Walking distance illustration</string>
+    <string name="cd_vehicle_illustration">Vehicle distance illustration</string>
+
+    <string name="sign_in_headline">Track Every Mile, On Foot or Road</string>
+    <string name="sign_in_body">Sign in with your Google account to securely sync your walking sessions, vehicle mileage, and GPS routes across devices.</string>
+    <string name="sign_in_button">Sign in with Google</string>
+    <string name="sign_out_button">Sign out</string>
+</resources>

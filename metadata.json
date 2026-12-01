@@ -1,0 +1,6 @@
+{
+  "name": "Mileage Tracker",
+  "description": "Walk and vehicle distance tracker with live GPS trips, route maps, and mileage history.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
